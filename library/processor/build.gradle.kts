@@ -7,8 +7,3 @@ java {
         languageVersion = JavaLanguageVersion.of(25)
     }
 }
-
-dependencies {
-    implementation(libs.auto.service)
-    annotationProcessor(libs.auto.service)
-}

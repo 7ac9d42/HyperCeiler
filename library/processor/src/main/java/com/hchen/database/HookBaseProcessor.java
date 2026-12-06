@@ -18,15 +18,12 @@
  */
 package com.hchen.database;
 
-import com.google.auto.service.AutoService;
-
 import java.io.IOException;
 import java.io.Writer;
 import java.util.Locale;
 import java.util.Set;
 
 import javax.annotation.processing.AbstractProcessor;
-import javax.annotation.processing.Processor;
 import javax.annotation.processing.RoundEnvironment;
 import javax.annotation.processing.SupportedAnnotationTypes;
 import javax.annotation.processing.SupportedSourceVersion;
@@ -37,7 +34,6 @@ import javax.lang.model.element.TypeElement;
 /**
  * @author 焕晨HChen
  */
-@AutoService(Processor.class)
 @SupportedAnnotationTypes("com.hchen.database.HookBase")
 @SupportedSourceVersion(SourceVersion.RELEASE_25)
 public class HookBaseProcessor extends AbstractProcessor {

@@ -13,22 +13,17 @@ ROOT = Path(__file__).resolve().parents[2]
 SOURCE = ROOT / 'library/processor/src/main/java/com/hchen/database'
 
 
-def mutation_sequence(gradle, work, processor, java_bin):
+def mutation_sequence(gradle, work, java_bin):
     project = work / 'gradle-fixture'
     project.mkdir()
     phases = ('initial', 'added', 'modified', 'deleted')
     names = ('retained', *phases)
     (project / 'settings.gradle').write_text('rootProject.name = "hook-registry-fixture"\ninclude ' + ', '.join(map(repr, names)))
-    with zipfile.ZipFile(project / 'processor.jar', 'w') as jar:
-        for file in processor.rglob('*.class'):
-            jar.write(file, file.relative_to(processor).as_posix())
-        # Identical discovery contract to AutoService; deliberately no incremental declaration.
-        jar.writestr('META-INF/services/javax.annotation.processing.Processor', 'com.hchen.database.HookBaseProcessor\n')
     (project / 'build.gradle').write_text('''subprojects {
         apply plugin: 'java'
         dependencies {
-            compileOnly files(rootProject.file('processor.jar'))
-            annotationProcessor files(rootProject.file('processor.jar'))
+            compileOnly files(rootProject.file('../processor.jar'))
+            annotationProcessor files(rootProject.file('../processor.jar'))
         }
         tasks.withType(JavaCompile).configureEach {
             options.incremental = true
@@ -126,13 +121,16 @@ def main():
     javac = str(java_bin / 'javac')
     with tempfile.TemporaryDirectory(prefix='hc-hook-processor-') as temp:
         work = Path(temp)
-        stub = work / 'AutoService.java'
-        stub.write_text('package com.google.auto.service; public @interface AutoService { Class<?>[] value(); }',
-                        encoding='utf-8')
-        processor = work / 'processor'
-        processor.mkdir()
-        subprocess.run([javac, '--release', '25', '-d', str(processor), str(stub),
-                        str(SOURCE / 'HookBase.java'), str(SOURCE / 'HookBaseProcessor.java')], check=True, timeout=30)
+        classes = work / 'processor-classes'
+        classes.mkdir()
+        subprocess.run([javac, '--release', '25', '-d', str(classes), str(SOURCE / 'HookBase.java'),
+                        str(SOURCE / 'HookBaseProcessor.java')], check=True, timeout=30)
+        processor = work / 'processor.jar'
+        with zipfile.ZipFile(processor, 'w') as jar:
+            for root in (classes, ROOT / 'library/processor/src/main/resources'):
+                for file in root.rglob('*'):
+                    if file.is_file():
+                        jar.write(file, file.relative_to(root).as_posix())
         hook = work / 'Fixture.java'
         hook.write_text('''
             package fixture;
@@ -148,15 +146,14 @@ def main():
             output.mkdir()
             subprocess.run([javac, f'-J-Duser.language={language}', f'-J-Duser.country={country}', '--release', '25',
                             '-cp', str(processor), '-processorpath', str(processor),
-                            '-processor', 'com.hchen.database.HookBaseProcessor',
                             '-s', str(output), '-d', str(output), str(hook)], check=True, timeout=30)
             registries.append((output / 'com/sevtinge/hyperceiler/libhook/base/DataBase.java').read_bytes())
         assert registries[0] == registries[1], 'generated registry depends on the build locale'
         assert b'dataMap.put("fixture.Fixture", new DataBase("system", 36, 37, 3.5F, -1.0F, 2));' in registries[0]
         assert b'dataMap.put("fixture.Defaults", new DataBase("com.miui.home", -1, -1, -1.0F, -1.0F, 0));' in registries[0]
-        print('Hook registry: generated sources compile and match under en-US and ar-EG', flush=True)
+        print('Hook registry: javac discovers the JAR processor; generated sources compile and match under en-US and ar-EG', flush=True)
         if args.gradle is not None:
-            mutation_sequence(args.gradle, work, processor, java_bin)
+            mutation_sequence(args.gradle, work, java_bin)
         else:
             print('SKIP: use --gradle with a cached distribution for the mutation sequence')
 

@@ -5,7 +5,6 @@ android-build-tools = "37.0.0"
 agp = "9.5.3"
 kotlin = "2.5.0"
 lsparanoid = "0.6.0"
-autoService = "1.1.1"
 
 # AndroidX
 annotation = "1.10.0"
@@ -73,7 +72,6 @@ libxposed-api = { module = "io.github.libxposed:api", version.ref = "xposed-api"
 libxposed-service = { module = "io.github.libxposed:service", version.ref = "xposed-service" }
 
 # Third-party
-auto-service = { module = "com.google.auto.service:auto-service", version.ref = "autoService" }
 appiconloader = { module = "me.zhanghai.android.appiconloader:appiconloader", version.ref = "appiconloader" }
 gson = { module = "com.google.code.gson:gson", version.ref = "gson" }
 hyperfocusapi = { module = "com.github.ghhccghk:HyperFocusApi", version.ref = "hyperfocusapi" }
