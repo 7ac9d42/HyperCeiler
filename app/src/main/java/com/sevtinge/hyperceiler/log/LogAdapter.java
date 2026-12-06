@@ -39,8 +39,8 @@ import fan.recyclerview.card.CardGroupAdapter;
 
 public class LogAdapter extends CardGroupAdapter<LogAdapter.LogViewHolder> {
 
-    private List<LogEntry> mData = new ArrayList<>();
-    private String mKeyword = "";
+    private List<LogEntry> mData = List.of();
+    private LogRowDiff.Presentation mPresentation = LogRowDiff.Presentation.current("");
     private final Context mContext;
     private final OnLogClickListener mOnLogClickListener;
 
@@ -50,29 +50,11 @@ public class LogAdapter extends CardGroupAdapter<LogAdapter.LogViewHolder> {
     }
 
     public void updateData(List<LogEntry> newData, String keyword) {
-        mKeyword = keyword;
-        DiffUtil.DiffResult diffResult = DiffUtil.calculateDiff(new DiffUtil.Callback() {
-            @Override
-            public int getOldListSize() {
-                return mData.size();
-            }
-
-            @Override
-            public int getNewListSize() {
-                return newData.size();
-            }
-
-            @Override
-            public boolean areItemsTheSame(int oldPos, int newPos) {
-                return mData.get(oldPos).getId() == newData.get(newPos).getId();
-            }
-
-            @Override
-            public boolean areContentsTheSame(int oldPos, int newPos) {
-                return mData.get(oldPos).equals(newData.get(newPos));
-            }
-        });
-        mData = new ArrayList<>(newData);
+        List<LogEntry> next = new ArrayList<>(newData);
+        var presentation = LogRowDiff.Presentation.current(keyword);
+        DiffUtil.DiffResult diffResult = DiffUtil.calculateDiff(new LogRowDiff(mData, next, mPresentation, presentation));
+        mPresentation = presentation;
+        mData = next;
         diffResult.dispatchUpdatesTo(this);
     }
 
@@ -80,7 +62,14 @@ public class LogAdapter extends CardGroupAdapter<LogAdapter.LogViewHolder> {
     @Override
     public LogViewHolder onCreateViewHolder(@NonNull ViewGroup parent, int viewType) {
         View view = LayoutInflater.from(mContext).inflate(R.layout.item_log_view, parent, false);
-        return new LogViewHolder(view);
+        LogViewHolder holder = new LogViewHolder(view);
+        if (mOnLogClickListener != null) {
+            view.setOnClickListener(v -> {
+                int position = holder.getBindingAdapterPosition();
+                if (position != RecyclerView.NO_POSITION) mOnLogClickListener.onLogClick(mData.get(position));
+            });
+        }
+        return holder;
     }
 
     @Override
@@ -94,13 +83,7 @@ public class LogAdapter extends CardGroupAdapter<LogAdapter.LogViewHolder> {
 
     @Override
     public void onBindViewHolder(@NonNull LogViewHolder holder, int position) {
-        LogEntry entry = mData.get(position);
-        holder.onBind(entry, mKeyword);
-        holder.itemView.setOnClickListener(v -> {
-            if (mOnLogClickListener != null) {
-                mOnLogClickListener.onLogClick(entry);
-            }
-        });
+        holder.onBind(mData.get(position), mPresentation.keyword());
     }
 
     @Override

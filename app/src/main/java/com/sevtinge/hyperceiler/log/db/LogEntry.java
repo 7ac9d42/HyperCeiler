@@ -29,6 +29,7 @@ import com.sevtinge.hyperceiler.log.HomeLayoutEngineLogNames;
 import java.text.SimpleDateFormat;
 import java.util.Date;
 import java.util.Locale;
+import java.util.Objects;
 
 @Entity(
     tableName = "logs",
@@ -128,6 +129,13 @@ public class LogEntry {
 
     public String getProcessIds() {
         return processIds;
+    }
+
+    /** Compare list inputs before display-name normalization; detail clicks read the latest entry. */
+    public boolean hasSameListContent(LogEntry other) {
+        return timestamp == other.timestamp && Objects.equals(module, other.module)
+            && Objects.equals(level, other.level) && Objects.equals(tag, other.tag)
+            && Objects.equals(message, other.message);
     }
 
     public String getFormattedTime() {
