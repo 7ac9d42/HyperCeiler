@@ -1,0 +1,32 @@
+import androidx.annotation.NonNull;
+import com.sevtinge.hyperceiler.common.log.AndroidLog;
+import com.sevtinge.hyperceiler.common.utils.PrefsBridge;
+import com.sevtinge.hyperceiler.utils.FrameworkStatusManager;
+import io.github.libxposed.service.XposedService;
+
+interface ServiceListener {
+    void onServiceBind(XposedService service);
+    void onServiceDied(XposedService service);
+}
+
+// run.py inserts the production fields, both callbacks and their activation/banner helpers.
+final class ApplicationCallbacks implements ServiceListener {
+    /* APPLICATION_FIELDS */
+    /* SERVICE_CALLBACKS */
+
+    static final class PermissionSettingsFragment { static boolean isModuleActive; }
+    static final class XposedActivateHelper { static void onActivationChanged() {} }
+    static final class ScopeManager {
+        static XposedService bound;
+        static void setService(XposedService service) { bound = service; }
+        static void clearService() { bound = null; }
+    }
+    static final class HomePageBannerManager {
+        static int refreshes;
+        static void invalidateCache() {}
+        static void requestRefresh() { refreshes++; }
+    }
+    static final class LSPosedScopeHelper { static void reloadScope() {} }
+    private void syncHookAvailabilityIfUnlocked() {}
+    private static String describeFrameworkStatus() { return "fixture"; }
+}

@@ -1,0 +1,30 @@
+runtime/
+run-*/
+baseline-copy/
+rollback-copy/
+bindings-HyperCeiler/
+geometry/
+device-*/
+
+# Keep old local snapshots and captures private after retiring the audit.
+BASELINE.zip
+MODIFIED_FILE.zip
+DIFF_FILE.patch
+ROLLBACK.sh
+*hashes.json
+
+# Generated artifacts from earlier runs.
+*.exe
+*.pdb
+*.obj
+*.lib
+*.log
+*.jsonl
+*.png
+*.mp4
+*.apk
+geometry-results.json
+
+# Per-build verification receipts.
+apk-verification.json
+apk-signature.txt

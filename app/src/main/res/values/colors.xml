@@ -1,0 +1,38 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <color name="color_on_surface">@color/miuix_default_color_on_surface_light</color>
+    <color name="color_tertiary">@color/miuix_default_color_tertiary_light</color>
+    <color name="color_on_surface_tertiary">@color/miuix_default_color_on_surface_tertiary_light</color>
+
+    <color name="custom_order_item_bg_color">@color/miuix_default_color_container_list_solid_light</color>
+
+    <color name="search_text_color">#ff000000</color>
+    <color name="search_history_tv_bg_color">#ffffffff</color>
+    <color name="search_history_clear_text_color">#99000000</color>
+
+    <color name="settings_banner_bg_color">@color/miuix_recyclerview_card_group_background_light</color>
+
+    <color name="switch_card_shadow_color">@color/miuix_color_black_level5</color>
+
+    <color name="switch_view_background_color">#faffffff</color>
+
+    <color name="ic_launcher_background">#FC5B8D</color>
+
+    <color name="log_level_badge_bg_crash">#FFD84D4F</color>
+    <color name="log_level_badge_bg_error">#4AF04438</color>
+    <color name="log_level_badge_bg_warn">#4AFFB300</color>
+    <color name="log_level_badge_bg_info">#4A2EBD59</color>
+    <color name="log_level_badge_bg_debug">#4A1976D2</color>
+    <color name="log_level_badge_bg_default">#4A5F6368</color>
+
+    <color name="log_level_badge_text_crash">#FFFFFFFF</color>
+    <color name="log_level_badge_text_error">#C62828</color>
+    <color name="log_level_badge_text_warn">#A15C00</color>
+    <color name="log_level_badge_text_info">#1E7D32</color>
+    <color name="log_level_badge_text_debug">#1565C0</color>
+    <color name="log_level_badge_text_default">#5F6368</color>
+
+    <color name="textview_black">#FF000000</color>
+    <color name="textview_white">#F1FFFFFF</color>
+
+</resources>

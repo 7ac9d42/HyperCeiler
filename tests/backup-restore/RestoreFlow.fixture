@@ -1,0 +1,63 @@
+import java.util.*;
+
+@interface NonNull {}
+class Bundle extends HashMap<String,Boolean> {
+    boolean getBoolean(String k) { return getOrDefault(k,false); }
+    void putBoolean(String k,boolean v) { put(k,v); }
+}
+class Base {
+    public void onCreate(Bundle b) {}
+    public void onSaveInstanceState(Bundle b) {}
+    public void onRequestPermissionsResult(int c,String[] p,int[] r) {}
+}
+class RestoreFlow extends Base {
+    static boolean granted, sync, failImport;
+    static int imports, globals, requests, notices, applied, failed, skipped;
+    static class Uri {}
+    static class BackupUtils { static void handleReadDocument(Object c,Uri u) { imports++; if(failImport)throw new IllegalStateException(); } }
+    static class AppSettingsStore { static void syncGlobalFromPrefs(Object c) { globals++; } }
+    static class HeaderManager {
+        static boolean isScopeSyncEnabled(){return sync;}
+        static Set<String> getCurrentScopeManagedPackages(Object c){return Set.of();}
+        static Set<String> getStoredScopeManagedPackages(Object c){return Set.of("new.app");}
+    }
+    static class ScopeManager { static Set<String> normalizeScopePackages(Set<String> s){return s;} }
+    static class PermissionUtils {
+        static final String PERMISSION_GET_INSTALLED_APPS="permission";
+        static boolean canReadInstalledApps(Object c){return granted;}
+    }
+    static class Labels { static final int rest_success=1, rest_success_message=2, rest_failed=3, rest_scope_not_synced_permission=4; }
+    static final int REQUEST_GET_INSTALLED_APPS=1204;
+    static final String STATE_PENDING_RESTORE_SCOPE="pending_restore_scope";
+    boolean mPendingRestoreScope;
+    Runnable confirm;
+    Object requireContext(){return this;}
+    String getString(int id){return ""+id;}
+    Set<String> filterInstalledScopePackages(Set<String> s){return s;}
+    void applyRestoredScopeDiff(Set<String> c,Set<String> t,Set<String> s){applied++;}
+    void showScopeAuthorizationNotice(Set<String> s,Runnable r){notices++;confirm=r;}
+    void requestPermissions(String[] p,int code){requests++;}
+    void showDialog(String s,String m){if(s.equals("3"))failed++; if(s.equals("1") && "4".equals(m))skipped++;}
+    void showDialog(String s,String m,java.util.function.BiConsumer<Object,Integer> click){}
+    void restartApp(){}
+    /* PRODUCTION_METHODS */
+    static void check(boolean value){if(!value)throw new AssertionError();}
+    void result(int code,boolean allow){granted=allow;onRequestPermissionsResult(code,new String[]{"permission"},new int[]{allow?0:-1});}
+    public static void main(String[] a){
+        var f=new RestoreFlow(); sync=true;
+        f.processRestore(new Uri()); check(imports==1 && globals==1 && requests==1 && notices==0);
+        Bundle state=new Bundle();f.onSaveInstanceState(state);f=new RestoreFlow();f.onCreate(state);
+        f.result(99,true);check(notices==0);f.result(1204,true);
+        check(imports==1 && globals==1 && notices==1 && applied==0);f.confirm.run();check(applied==1);
+        f.result(1204,true);check(imports==1 && notices==1);
+        granted=false;f.processRestore(new Uri());f.result(1204,false);f.result(1204,true);
+        check(imports==2 && globals==2 && requests==2 && notices==1 && skipped==1);
+        granted=false;f.processRestore(new Uri());sync=false;f.result(1204,true);
+        check(imports==3 && globals==3 && requests==3 && notices==1 && applied==1);
+        sync=true;granted=false;f.processRestore(new Uri());
+        f.onRequestPermissionsResult(1204,new String[]{"permission"},new int[]{0}); // stale GRANTED
+        check(imports==4 && globals==4 && requests==4 && skipped==2 && notices==1 && applied==1);
+        f.result(1204,true);check(requests==4 && skipped==2 && notices==1);
+        failImport=true;f.processRestore(new Uri());check(globals==4 && requests==4 && notices==1 && failed==1);
+    }
+}

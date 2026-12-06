@@ -1,0 +1,18 @@
+name: Native host tests
+
+on: workflow_dispatch
+
+permissions:
+  contents: read
+
+jobs:
+  native_host_tests:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          persist-credentials: false
+      # x86_64 does not exercise the ARM64 assembly harness. The local runner
+      # reports architecture- and image-dependent checks separately as SKIP.
+      - name: Run host native tests
+        run: bash tests/run_host_native_tests.sh

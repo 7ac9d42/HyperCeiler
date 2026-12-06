@@ -1,0 +1,264 @@
+// file:noinspection DependencyNotationArgument
+import com.android.build.api.dsl.ApplicationBuildType
+import com.android.build.gradle.tasks.PackageAndroidArtifact
+import java.text.SimpleDateFormat
+import java.time.LocalDateTime
+import java.time.format.DateTimeFormatter
+import java.util.Date
+import java.util.Properties
+import java.util.TimeZone
+
+plugins {
+    alias(libs.plugins.android.application)
+}
+
+val apkId = "HyperCeiler"
+val gitHash: String by lazy { runGitCommand("rev-parse", "--short", "HEAD") ?: "unknown" }
+val gitHashLong: String by lazy { runGitCommand("rev-parse", "HEAD") ?: "unknown" }
+val appVersionCode = 4956
+val gitBranch: String by lazy { runGitCommand("branch", "--show-current") ?: "unknown" }
+
+fun runGitCommand(vararg args: String): String? = runCatching {
+    ProcessBuilder(listOf("git") + args)
+        .redirectErrorStream(true)
+        .start()
+        .let { process ->
+            val output = process.inputStream.bufferedReader().readText().trim()
+            if (process.waitFor() == 0 && output.isNotBlank()) output else null
+        }
+}.getOrNull()
+
+fun loadPropertiesFromFile(fileName: String): Properties? =
+    rootProject.file(fileName).takeIf { it.isFile }?.let { file ->
+        Properties().apply { file.inputStream().use { load(it) } }
+    }
+
+// 选择性复制法定文本；不把仓库根目录或配置打进 APK。
+val legalAssetsDir = layout.buildDirectory.dir("generated/legalAssets").get().asFile
+val prepareLegalAssets = tasks.register<Sync>("prepareLegalAssets") {
+    into(legalAssetsDir)
+    into("legal") {
+        from(rootProject.file("LICENSE")) { rename { "AGPL-3.0.txt" } }
+        from(rootProject.file("MIT_License.md")) { rename { "MIT.txt" } }
+        from(rootProject.file("THIRD_PARTY_NOTICES.md")) { rename { "Third-party.md" } }
+        from(project.file("src/main/cpp/nativehook/THIRD_PARTY_NOTICES.md")) { rename { "Native-notices.md" } }
+        from(rootProject.file("licenses")) { include("*.txt") }
+    }
+}
+tasks.named("preBuild") { dependsOn(prepareLegalAssets) }
+
+android {
+    sourceSets.getByName("main").assets.srcDir(legalAssetsDir)
+    namespace = "com.sevtinge.hyperceiler"
+    compileSdk = 37
+    compileSdkMinor = libs.versions.android.sdk.minor.get().toInt()
+    ndkVersion = "30.0.16248370"
+    buildToolsVersion = libs.versions.android.build.tools.get()
+
+    defaultConfig {
+        applicationId = namespace
+        minSdk = 37
+        targetSdk = 37
+        versionCode = appVersionCode
+        versionName = "2.10.166"
+
+        val buildTime = SimpleDateFormat("yyyy-MM-dd HH:mm:ss").apply {
+            timeZone = TimeZone.getTimeZone("Asia/Shanghai")
+        }.format(Date())
+
+        val buildConfigData = mapOf(
+            "BUILD_TIME" to buildTime,
+            "BUILD_OS_NAME" to System.getProperty("os.name"),
+            "BUILD_JAVA_VERSION" to System.getProperty("java.version"),
+            "GIT_BRANCH" to gitBranch
+        )
+
+        for ((key, value) in buildConfigData) {
+            buildConfigField("String", key, "\"$value\"")
+        }
+
+        ndk {
+            // noinspection ChromeOsAbiSupport
+            abiFilters += "arm64-v8a"
+        }
+
+        externalNativeBuild {
+            cmake {
+                cppFlags += listOf("-std=c++20", "-fvisibility=hidden")
+            }
+        }
+    }
+
+    externalNativeBuild {
+        cmake {
+            path = file("src/main/cpp/CMakeLists.txt")
+            providers.gradleProperty("hc.cmakeVersion").orNull?.let { version = it }
+            providers.gradleProperty("hc.buildRoot").orNull?.let { buildStagingDirectory = file("$it/cxx") }
+        }
+    }
+
+    buildFeatures {
+        aidl = true
+        buildConfig = true
+    }
+
+    androidResources {
+        localeFilters += listOf("en", "zh-rCN")
+        additionalParameters += listOf("--allow-reserved-package-id", "--package-id", "0x36")
+    }
+
+    packaging {
+        resources {
+            merges += listOf("META-INF/xposed/*")
+            excludes += listOf("**")
+        }
+        jniLibs {
+            useLegacyPackaging = false
+        }
+        dex {
+            useLegacyPackaging = true
+        }
+    }
+
+    val signingProperties = loadPropertiesFromFile("signing.properties")
+    fun signingValue(propertyName: String, environmentName: String): String? =
+        signingProperties?.getProperty(propertyName)?.takeIf { it.isNotBlank() }
+            ?: providers.environmentVariable(environmentName).orNull?.takeIf { it.isNotBlank() }
+
+    val buildTimeSuffix: String by lazy {
+        SimpleDateFormat("MMddHHmm").apply {
+            timeZone = TimeZone.getTimeZone("Asia/Shanghai")
+        }.format(Date())
+    }
+    val dateSuffix: String by lazy {
+        DateTimeFormatter.ofPattern("yyyyMMdd").format(LocalDateTime.now())
+    }
+
+    val signingStorePath = signingValue("storeFile", "STORE_FILE")
+    val signingStorePassword = signingValue("storePassword", "STORE_PASSWORD")
+    val signingKeyAlias = signingValue("keyAlias", "KEY_ALIAS")
+    val signingKeyPassword = signingValue("keyPassword", "KEY_PASSWORD")
+    val customSigningConfig = if (signingStorePath != null && signingStorePassword != null &&
+        signingKeyAlias != null && signingKeyPassword != null
+    ) {
+        signingConfigs.create("hasProperties") {
+            storeFile = file(signingStorePath)
+            storePassword = signingStorePassword
+            keyAlias = signingKeyAlias
+            keyPassword = signingKeyPassword
+            enableV1Signing = true
+            enableV2Signing = true
+            enableV3Signing = true
+            enableV4Signing = true
+        }
+    } else {
+        null
+    }
+
+    buildTypes {
+        val configSigning: ApplicationBuildType.() -> Unit = {
+            signingConfig = customSigningConfig ?: signingConfigs.getByName("debug")
+        }
+
+        val applyBase: ApplicationBuildType.() -> Unit = {
+            optimization.enable = true
+            buildConfigField("String", "GIT_CODE", "\"$appVersionCode\"")
+        }
+
+        release {
+            applyBase()
+            configSigning()
+            buildConfigField("String", "GIT_HASH", "\"$gitHash\"")
+            versionNameSuffix = "-$dateSuffix"
+        }
+
+        create("beta") {
+            applyBase()
+            configSigning()
+            buildConfigField("String", "GIT_HASH", "\"$gitHashLong\"")
+            versionNameSuffix = "-$dateSuffix"
+        }
+
+        create("canary") {
+            applyBase()
+            configSigning()
+            buildConfigField("String", "GIT_HASH", "\"$gitHashLong\"")
+            versionNameSuffix = "-${gitHash}-r${appVersionCode}"
+        }
+
+        debug {
+            configSigning()
+            isMinifyEnabled = false
+            buildConfigField("String", "GIT_HASH", "\"$gitHashLong\"")
+            buildConfigField("String", "GIT_CODE", "\"$appVersionCode\"")
+            versionNameSuffix = "-${buildTimeSuffix}-r${appVersionCode}"
+        }
+    }
+
+    lint {
+        // AGP 9.5.3 生成 SARIF 仍会越界；保留规则与 HTML/XML/文本报告。
+        sarifReport = providers.gradleProperty("hyperceiler.lint.sarif").orNull == "true"
+        toolchain {
+            languageVersion = JavaLanguageVersion.of(25)
+        }
+    }
+}
+
+afterEvaluate {
+    base {
+        val buildTypeName = gradle.startParameter.taskNames
+            .firstOrNull { it.contains("assemble", ignoreCase = true) }
+            ?.substringAfterLast(":")
+            ?.replace("assemble", "", ignoreCase = true)
+            ?.lowercase() ?: "debug"
+        val suffix = android.buildTypes.findByName(buildTypeName)?.versionNameSuffix ?: ""
+        archivesName.set("$apkId-${android.defaultConfig.versionName}$suffix")
+    }
+}
+
+// https://stackoverflow.com/a/77745844
+tasks.withType<PackageAndroidArtifact> {
+    doFirst { appMetadata.asFile.orNull?.writeText("") }
+}
+
+java {
+    toolchain {
+        languageVersion = JavaLanguageVersion.of(25)
+    }
+}
+
+kotlin.jvmToolchain(25)
+
+dependencies {
+    implementation(libs.viewpager2)
+    implementation(projects.library.core)
+    implementation(projects.library.provision)
+    implementation(projects.library.libhook)
+    implementation(projects.library.common)
+
+    implementation(libs.room.runtime)
+    annotationProcessor(libs.room.compiler)
+}
+
+/**
+ * Host-side native tests for the NativeHookRuntime (app/src/main/cpp/nativehook/)
+ * and the desktop Dart hook's host-testable layers.
+ *
+ * These run on the build machine, not on Android: they need no device and no
+ * Android SDK. On Linux they also build the ARM64 assembly harness test; on
+ * macOS that single test is skipped by the script (eventfd / GNU as).
+ *
+ * Usage: ./gradlew :app:hostNativeTests
+ * Optional: ./gradlew :app:hostNativeTests -PlibappSo=/path/to/libapp.so
+ */
+tasks.register<Exec>("hostNativeTests") {
+    group = "verification"
+    description = "Compiles and runs the host native tests (no device required)"
+    workingDir = rootProject.projectDir
+    val script = rootProject.file("tests/run_host_native_tests.sh")
+    commandLine(buildList {
+        add("bash")
+        add(script.absolutePath)
+        (project.findProperty("libappSo") as String?)?.let { add(it) }
+    })
+}

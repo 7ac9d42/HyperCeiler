@@ -1,0 +1,23 @@
+name: "Bug | 问题反馈"
+description: Report behavior observed in this fork | 反馈本仓库构建的问题
+title: "[Bug] "
+labels: [bug]
+body:
+  - type: input
+    id: version
+    attributes:
+      label: Build and environment | 构建与环境
+      description: Commit or version, device model, HyperOS and affected app versions | 提交号或版本、机型、系统及目标应用版本
+    validations:
+      required: true
+  - type: textarea
+    id: description
+    attributes:
+      label: Steps, expected and actual results | 复现步骤、期望与实际结果
+    validations:
+      required: true
+  - type: textarea
+    id: log
+    attributes:
+      label: Relevant log excerpt | 相关日志片段（可选）
+      description: Share only a short excerpt after removing private information. Do not attach a full log or backup. | 仅提供已去除隐私信息的必要片段，不要上传完整日志或备份。

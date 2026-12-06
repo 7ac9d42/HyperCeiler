@@ -1,0 +1,1 @@
+运行 `python tests/network-speed-sampling/run.py`。夹具编译当前 `NewNetworkSpeed` 的采样函数，通过真实 EzHook 调用受控计数器。连续短回调不能饿死采样，跳过短回调或经过长间隔都不能放大恒定速率；有效的 `(0, 0)` 基线能得出首个差分；断线重连、分接口与总量双向切换、未断线时接口集合变化，均从新基线重新计算。仅枚举顺序变化不重置基线。需要本地 JDK、Kotlin 编译器和已缓存的 EzHook core 1.3.0；不调用 Gradle，不采集宿主网卡或耗时。

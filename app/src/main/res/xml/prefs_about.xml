@@ -1,0 +1,40 @@
+<?xml version="1.0" encoding="utf-8"?><!--
+  ~ This file is part of HyperCeiler.
+  ~
+  ~ HyperCeiler is free software: you can redistribute it and/or modify
+  ~ it under the terms of the GNU Affero General Public License as
+  ~ published by the Free Software Foundation, either version 3 of the
+  ~ License.
+  ~
+  ~ This program is distributed in the hope that it will be useful,
+  ~ but WITHOUT ANY WARRANTY; without even the implied warranty of
+  ~ MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
+  ~ GNU Affero General Public License for more details.
+  ~
+  ~ You should have received a copy of the GNU Affero General Public License
+  ~ along with this program.  If not, see <https://www.gnu.org/licenses/>.
+  ~
+  ~ Copyright (C) 2023-2026 HyperCeiler Contributions
+  -->
+<PreferenceScreen xmlns:android="http://schemas.android.com/apk/res/android">
+    <PreferenceCategory>
+        <Preference android:key="about_version" android:title="@string/about_app_version"
+            android:selectable="false" />
+        <Preference android:key="about_model" android:title="@string/about_device_info_device"
+            android:selectable="false" />
+        <Preference android:key="about_android" android:title="@string/about_device_info_android"
+            android:selectable="false" />
+        <Preference android:key="about_os" android:title="@string/about_device_info_os"
+            android:selectable="false" />
+    </PreferenceCategory>
+    <PreferenceCategory>
+        <Preference android:key="about_diagnostics" android:title="@string/hook_diagnostics_title" />
+        <Preference android:key="about_logs" android:title="@string/log_viewer" />
+        <Preference android:key="prefs_key_help" android:title="@string/help"
+            android:fragment="com.sevtinge.hyperceiler.home.helper.HelpFragment" />
+    </PreferenceCategory>
+    <PreferenceCategory>
+        <Preference android:title="@string/about_legal" android:summary="@string/about_copy_right"
+            android:fragment="com.sevtinge.hyperceiler.about.LegalNoticesFragment" />
+    </PreferenceCategory>
+</PreferenceScreen>

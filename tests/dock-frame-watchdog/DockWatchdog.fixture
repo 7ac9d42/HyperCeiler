@@ -1,0 +1,124 @@
+import java.util.concurrent.atomic.AtomicBoolean
+
+private object SystemClock {
+    var now = 0L
+    var slept = 0L
+    fun uptimeMillis() = now
+    fun elapsedRealtimeNanos() = (now + slept + 1) * 1_000_000
+}
+
+private class Handler {
+    data class Event(val task: Runnable, val due: Long, val frame: Boolean, val recovery: Boolean)
+    val queue = mutableListOf<Event>()
+    fun post(r: Runnable) = postAtTime(r, SystemClock.now)
+    fun postDelayed(r: Runnable, delay: Long): Boolean {
+        if (delay != 8L) return postAtTime(r, SystemClock.now + delay)
+        queue += Event(r, SystemClock.now + delay, true, false)
+        return true
+    }
+    fun postAtTime(r: Runnable, due: Long): Boolean {
+        val recovery = due > SystemClock.now
+        queue += Event(r, due, false, recovery)
+        return true
+    }
+    fun removeCallbacks(r: Runnable) { queue.removeAll { it.task === r } }
+    fun advance(delta: Long) {
+        val end = SystemClock.now + delta
+        while (true) {
+            val first = queue.minByOrNull { it.due } ?: break
+            if (first.due > end) break
+            queue.remove(first)
+            SystemClock.now = maxOf(SystemClock.now, first.due)
+            first.task.run()
+        }
+        SystemClock.now = end
+    }
+    fun dropTick() = queue.removeAt(queue.indexOfFirst { it.frame }).task
+}
+
+private object XposedLog { fun w(a: String, b: String, c: String, d: Throwable) { check(false) { "$a $b $c $d" } } }
+private class Dock {
+    companion object {
+        const val TAG = "Dock"
+        const val LOG_TAG = "WMS"
+        // CONSTANTS
+    }
+    var handler = Handler()
+    private fun wmHandler() = handler
+    private var stopped = false
+    private var directMotionAvailable = true
+    private var animationAvailable = true
+    var frames = 0
+    var hasDemand = true
+    val recoveries = mutableListOf<Long>()
+    private val glassClient = object {
+        fun record(text: String) { if (text.startsWith("motion frame tick stalled")) recoveries += SystemClock.now }
+    }
+    private fun hasPendingMotionFrame() = hasDemand
+    private fun requestTraversal() {}
+    private fun scheduleDirectMotionRecovery() {}
+    private fun updateMotionFrame(nanos: Long) { check(nanos != 0L); frames++ }
+    fun schedule(urgent: Boolean = false) = scheduleAnimationFrame(urgent)
+    fun cancel() = cancelScheduledFrame()
+    // FIELDS
+    // METHODS
+}
+
+fun main() {
+    var d = Dock()
+    val start = SystemClock.now
+    d.schedule()
+    val firstLost = d.handler.dropTick()
+    // Handler's 100ms does not advance while elapsed real time advances through a suspend.
+    SystemClock.slept += 60_000
+    d.handler.advance(99)
+    check(d.recoveries.isEmpty() && d.frames == 0)
+    d.handler.advance(1)
+    val secondLost = d.handler.dropTick()
+    firstLost.run()
+    d.handler.advance(100)
+    secondLost.run()
+    d.handler.advance(8)
+    check(d.recoveries == listOf(start + 100, start + 200) && d.frames == 1)
+
+    d = Dock()
+    d.schedule()
+    d.handler.advance(20)
+    val inherited = SystemClock.now
+    d.schedule()
+    d.handler.dropTick()
+    d.handler.advance(99)
+    check(d.recoveries.isEmpty()) // The previous frame's watchdog must not fire early.
+    d.handler.advance(1)
+    d.handler.advance(8)
+    check(d.recoveries == listOf(inherited + 100) && d.frames == 2)
+
+    d = Dock()
+    d.hasDemand = false
+    d.schedule()
+    d.handler.dropTick()
+    d.handler.advance(1000)
+    check(d.frames == 0 && d.recoveries.isEmpty() && d.handler.queue.isEmpty())
+
+    d = Dock()
+    d.schedule()
+    val urgentLost = d.handler.dropTick()
+    val urgentStart = SystemClock.now
+    d.handler.advance(50)
+    repeat(4) { d.schedule(urgent = true) }
+    d.handler.advance(8)
+    urgentLost.run()
+    check(d.recoveries == listOf(urgentStart + 50) && d.frames == 1)
+
+    d = Dock()
+    d.schedule()
+    val tick = d.handler.queue.first { it.frame }.task
+    val watchdog = d.handler.queue.first { it.recovery }.task
+    d.cancel()
+    d.schedule()
+    tick.run()
+    watchdog.run()
+    d.handler.advance(8)
+    check(d.frames == 1 && d.recoveries.isEmpty())
+    println("PASS: delayed first attempt, repeated lost terminal ticks, urgent, sleep, idle and late callbacks")
+}

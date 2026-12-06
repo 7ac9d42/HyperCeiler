@@ -1,0 +1,96 @@
+#include <cassert>
+#include <cstdint>
+#include <cstdio>
+#include <cstring>
+#include <atomic>
+#include <map>
+#include <optional>
+#include <set>
+#include <span>
+#include <string>
+#include <string_view>
+#include <utility>
+#include <vector>
+
+// HEADER
+
+namespace nhk {
+struct FileMapping {
+    std::string path;
+    uint64_t inode, file_offset;
+    bool executable, writable;
+    unsigned device_major = 0, device_minor = 7;
+};
+static auto live = std::map<std::pair<std::string,std::string>,uint64_t>{};
+std::optional<std::pair<uint64_t,uint64_t>> zip_stored_entry(const std::string& path, const std::string& entry) {
+    const auto it = live.find({path,entry});
+    if (it == live.end()) return {};
+    return std::pair<uint64_t,uint64_t>(it->second,0x1000);
+}
+}
+static std::vector<nhk::FileMapping> current;
+static bool unavailable = false;
+static uint64_t device(unsigned major, unsigned minor) { return (uint64_t(major)<<32)|minor; }
+#define makedev device
+namespace home_layout_engine {
+struct MapRow { nhk::FileMapping map; bool readable; };
+constexpr size_t kMaxApkCandidates=1024;
+bool MapSnapshot(std::vector<MapRow>& rows, ImageDiscoveryDiagnostic* diagnostic) {
+    if (unavailable) { diagnostic->reason="maps-incomplete"; return false; }
+    for (const auto& row : current) rows.push_back({row,true});
+    if (rows.empty()) { diagnostic->reason="maps-no-files"; return false; }
+    diagnostic->inventoryRows=rows.size();
+    return true;
+}
+bool MappedImage(const std::vector<MapRow>& rows,const std::string& path,uint64_t offset,
+                 uint64_t bytes,bool apk,Image& image,ImageDiscoveryDiagnostic* proof) {
+    assert(apk);
+    for(const auto &r:rows) {
+        if(r.map.path!=path || r.map.file_offset!=offset) continue;
+        ++proof->imageMappings;
+        std::memcpy(image.path,path.c_str(),path.size()+1);
+        image.sourceInode=r.map.inode;image.sourceDevice=makedev(r.map.device_major,r.map.device_minor);
+        image.apkEntryOffset=offset;image.fileViewBytes=bytes;
+        return true;
+    }
+    proof->reason="image-not-mapped";
+    return false;
+}
+// SELECT
+}
+[[maybe_unused]] static constexpr int ANDROID_LOG_INFO=0,ANDROID_LOG_WARN=1;
+[[maybe_unused]] static constexpr const char* kTag="inventory";
+[[maybe_unused]] static void __android_log_print(int,const char*,const char*,...) {}
+static const char* callerFailure = nullptr;
+static void report_layout_image_failure(const char* why) { callerFailure=why; }
+// CALLER
+int main() {
+    current={{"/stock.apk",9,0x1000,true,false}};
+    const auto probe=[]() { return launcher_apk(current); };
+    assert(!probe());
+    nhk::live[{"/stock.apk","lib/arm64-v8a/libapp_launcher.so"}]=0x1000;
+    assert(probe()=="/stock.apk"); // Rust appears first and is sufficient.
+    current.push_back({"/stock.apk",9,0x4000,true,false});
+    nhk::live[{"/stock.apk","lib/arm64-v8a/libapp.so"}]=0x4000;
+    assert(probe()=="/stock.apk");
+    auto stale=current;stale[0].inode=27;stale[1].inode=27;
+    assert(!launcher_apk(stale)&&std::string_view(callerFailure)=="caller-inventory-changed");
+    // Distinct mappings cannot pretend to be one common owner.
+    nhk::live.erase({"/stock.apk","lib/arm64-v8a/libapp.so"});
+    current[1].path="/other.apk";
+    nhk::live[{"/other.apk","lib/arm64-v8a/libapp.so"}]=0x4000;
+    assert(!probe()&&std::string_view(callerFailure)=="mixed-Dart-Rust-containers");
+    // A second live instance of the same entry is rejected, not silently preferred.
+    current.push_back({"/duplicate.apk",31,0x4000,true,false});
+    nhk::live[{"/duplicate.apk","lib/arm64-v8a/libapp.so"}]=0x4000;
+    home_layout_engine::Image one{};home_layout_engine::ImageDiscoveryDiagnostic diag;
+    assert(!home_layout_engine::FindImageFromMappedApks("libapp.so",&one,&diag)
+        && std::string_view(diag.reason)=="ambiguous-images");
+    current.pop_back();
+    unavailable=true;
+    assert(!home_layout_engine::FindImageFromMappedApks("libapp.so",&one,&diag)&&std::string_view(diag.reason)=="maps-incomplete");
+    assert(!probe());unavailable=false;
+    current.pop_back();
+    assert(probe()=="/stock.apk");
+    puts("PASS: fresh fallbacks, Rust-first and mixed/replaced source checks; host map/ELF adapters");
+}

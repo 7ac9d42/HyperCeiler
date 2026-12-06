@@ -1,0 +1,73 @@
+Historical source acknowledgments
+
+Attribution retained from the upstream interface. The descriptions are historical; they are not a bill of materials or a grant of permission. Project URLs identify sources, not support channels for this branch.
+
+Accompanist — Android Open Source Project, Google Inc. | Apache-2.0 — https://google.github.io/accompanist
+Android — Android Open Source Project, Google Inc. | Apache-2.0 — https://source.android.google.cn/license
+AndroidHiddenApiBypass — LSPosed | Apache-2.0 — https://github.com/LSPosed/AndroidHiddenApiBypass
+AndroidX — Android Open Source Project, Google Inc., androidx | Apache-2.0 — https://github.com/androidx/androidx
+AntiAntiDefraud — MinaMichita | No License — https://github.com/MinaMichita/AntiAntiDefraud
+AOSP Package Installer — tehcneko | GPL-3.0 — https://github.com/Xposed-Modules-Repo/io.github.tehcneko.hyperos.aospinstaller
+AutoSEffSwitch — HChenX | GPL-3.0 — https://github.com/HChenX/AutoSEffSwitch
+Auto NFC — GSWXXN | AGPL-3.0 — https://github.com/GSWXXN/AutoNFC
+BypassSignCheck — Weverses | GPL-3.0 — https://github.com/Weverses/BypassSignCheck
+CorePatch — LSPosed | GPL-2.0 — https://github.com/LSPosed/CorePatch
+CustoMIUIzer — MonwF | GPL-3.0 — https://github.com/MonwF/customiuizer
+CustoMIUIzerMod — liyafe1997 | GPL-3.0 — https://github.com/liyafe1997/CustoMIUIzerMod
+ClipboardList — HChenX | GPL-3.0 — https://github.com/HChenX/ClipboardList
+DexKit — LuckyPray | LGPL-3.0 — https://github.com/LuckyPray/DexKit
+Disable app link verify — tehcneko | GPL-3.0 — https://github.com/Xposed-Modules-Repo/io.github.tehcneko.applinkverify
+DisableFlagSecure — LSPosed | GPL-3.0 — https://github.com/LSPosed/DisableFlagSecure
+DisableLogRequest — QueallyTech | AGPL-3.0 — https://github.com/QueallyTech/DisableLogRequest
+EzXHelper — KyuubiRan | Apache-2.0 — https://github.com/KyuubiRan/EzXHelper
+EzHookTool — Lingqiqi | MIT — https://github.com/lingqiqi5211/EzHookTool
+fcmfix — kooritea | No License — https://github.com/kooritea/fcmfix
+FixMiuiMediaControlPanel — qqlittleice | GPL-3.0 — https://github.com/qqlittleice/FixMiuiMediaControlPanel
+FocusNotifLyric — wuyou-123 | No License — https://github.com/wuyou-123/FocusNotifLyric
+ForegroundPin — HChenX | GPL-3.0 — https://github.com/HChenX/ForegroundPin
+FuckNFC — xiaowine | No License — https://github.com/xiaowine/FuckNFC
+FuckUnknownSourcesRestrictions — weixiansen574 | No License — https://github.com/weixiansen574/FuckUnknownSourcesRestrictions
+Gson — Android Open Source Project, Google Inc. | Apache-2.0 — https://github.com/google/gson
+HiddenApiRefinePlugin — RikkaApps | MIT — https://github.com/RikkaApps/HiddenApiRefinePlugin
+HideMiuiClipboardDialog — zerorooot | GPL-3.0 — https://github.com/zerorooot/HideMiuiClipboardDialog
+HyperFocusApi — ghhccghk | No License — https://github.com/ghhccghk/HyperFocusApi
+HookTool — HChenX | GPL-3.0 — https://github.com/HChenX/HookTool
+HyperOS_FCM_Live — Howard20181 | GPL-3.0 — https://github.com/Howard20181/HyperOS_FCM_Live
+HyperOS XXL — YuKongA | GPL-3.0 — https://github.com/YuKongA/Miui_XXL
+HyperSmartCharge — buffcow | Apache-2.0 — https://github.com/buffcow/HyperSmartCharge
+HyperStar2.0 — YunZiA | GPL-3.0 — https://github.com/YunZiA/HyperStar2.0
+Kotlin — JetBrains | No License — https://github.com/JetBrains/kotlin
+LSParanoid — LSPosed | Apache-2.0 — https://github.com/LSPosed/LSParanoid
+LunarCalendar — wolfhong | MIT — https://github.com/wolfhong/LunarCalendar
+MaxFreeForm — YifePlayte | GPL-3.0 — https://github.com/YifePlayte/MaxFreeForm
+MediaControl-BlurBg — YuKongA | MIT — https://github.com/YuKongA/MediaControl-BlurBg
+Mi_AOSP_IME — Howard20181 | GPL-3.0 — https://github.com/Howard20181/Mi_AOSP_IME
+MiCTS — parallelcc | GPL-3.0 — https://github.com/parallelcc/MiCTS
+MIUI Extra — Art-Chen | AGPL-3.0 — https://github.com/Art-Chen/MIUI-Extra-YukiAPI
+MiuiHomeR — qqlittleice | GPL-3.0 — https://github.com/qqlittleice/MiuiHome_R
+MIUI IME Unlock — RC1844 | MIT — https://github.com/RC1844/MIUI_IME_Unlock
+MIUI NoGuard — gykkuo | GPL-3.0 — https://github.com/gykkuo/MIUI_NoGuard
+MIUIQOL — chsbuffer | No License — https://github.com/chsbuffer/MIUIQOL
+Miui XXL — Wine-Network | GPL-3.0 — https://github.com/Wine-Network/Miui_XXL
+MIUI 通知修复 — tehcneko | GPL-3.0 — https://github.com/Xposed-Modules-Repo/io.github.tehcneko.miuinotificationfix
+ModemPro — Weverse | GPL-3.0 — https://github.com/Weverses/ModemPro
+NoStorageRestrict — DanGLES3 | GPL-3.0 — https://github.com/Xposed-Modules-Repo/com.github.dan.nostoragerestrict
+Portal Hook — Haocen2004 | MIT — https://github.com/Haocen2004/PortalHook
+PinningApp — HChenX | GPL-3.0 — https://github.com/HChenX/PinningApp
+QAuxiliary — cinit | Proprietary License — https://github.com/cinit/QAuxiliary
+RemoveMiuiSystemSelfProtection — gfbjngjibn | GPL-3.0 — https://github.com/gfbjngjibn/RemoveMiuiSystemSelfProtection
+SetoHook — SetoSkins | GPL-3.0 — https://github.com/SetoSkins/SetoHook
+SettingsDontThroughTheList — weixiansen574 | No License — https://github.com/weixiansen574/settingsdontthroughthelist
+StarVoyager — hosizoraru | GPL-3.0 — https://github.com/hosizoraru/StarVoyager
+SuperLyric — HChenX | GPL-3.0 — https://github.com/HChenX/SuperLyric
+WINI — ouhoukyo | MIT — https://github.com/ouhoukyo/WINI
+WOMMO — YifePlayte | GPL-3.0 — https://github.com/YifePlayte/WOMMO
+Woobox For MIUI — hosizoraru | GPL-3.0 — https://github.com/hosizoraru/WooBoxForMIUI
+Woobox For MIUI — Simplicity-Team | GPL-3.0 — https://github.com/Simplicity-Team/WooBoxForMIUI
+XiaomiHelper — HowieHChen | GPL-3.0 — https://github.com/HowieHChen/XiaomiHelper
+Xposed — rovo89, Tungstwenty | Apache-2.0 — https://github.com/rovo89/XposedBridge
+XposedBridge — rovo89 | No License — https://github.com/rovo89/XposedBridge
+.xlDownload — Kr328 | No License — https://github.com/Kr328/.xlDownload
+IWanSetting — Green Yang — https://www.coolapk.com/apk/com.byyoung.setting
+Miui Feature — MoralNorm — https://github.com/moralnorm
+Origin Architecture — MonetCarlos — https://www.coolapk.com/u/9021855

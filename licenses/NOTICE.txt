@@ -1,0 +1,8 @@
+HyperCeiler — independent personal-use modification
+© 2023–2026 Sevtinge & HyperCeiler Contributors
+
+Modified 2026-12-06: this branch removes seasonal UI, easter eggs and upstream promotional links. It is maintained independently. HyperCeiler is free software: you may modify and redistribute it under the GNU Affero General Public License, version 3 or (where specified by the source) any later version. It comes WITHOUT ANY WARRANTY, to the extent permitted by law. Read AGPL-3.0.txt for the terms and the conditions for conveying corresponding source.
+
+此为独立维护的 HyperCeiler 自用修改版，非上游发布版本。2026-12-06 的修改移除了节日界面、彩蛋及推广入口。您可按所附 GNU AGPL 第 3 版（源文件注明时也可用后续版本）修改和再分发本程序；在法律许可范围内不提供担保。传递二进制副本时，请按许可同时提供取得该版本完整对应源代码的方式。
+
+Third-party components retain their respective licenses, notices and permissions; they are not relicensed by this statement. The bundled notices include the original MIT attributions, the status-bar and native port notices, and the historical source acknowledgments. The latter list is not a license grant. The launcher tweaks include Apache-2.0 components and XZ Embedded (0BSD). DexKit 2.3.0's published POM lists LGPL v3 and Apache-2.0. The accompanying texts are provided for reference; consult the respective files and component sources for their scope.
