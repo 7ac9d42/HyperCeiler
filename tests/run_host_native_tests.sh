@@ -2,8 +2,7 @@
 # Host test runner for the NativeHookRuntime (app/src/main/cpp/nativehook/) and
 # the desktop Dart hook's host-testable layers.
 #
-# Compiles and runs host tests outside Android. WeatherBoundedReadsTest needs
-# Linux syscall definitions, and DockNativeArm64Test also needs an ARM64 host.
+# Compiles and runs host tests outside Android. DockNativeArm64Test needs Linux/aarch64.
 # The page-guard reader uses -DNHK_NO_PROC_MAPS on non-Linux hosts.
 #
 # Usage:
@@ -90,17 +89,10 @@ if build NativeHookFlutterImageTest "$ROOT/tests/nativehook/NativeHookFlutterIma
   else skip NativeHookFlutterImageTest 'NHK_FLUTTER_LIB not set'; fi
 fi
 
-HOST_OS="$(uname -s)"
-if [[ "$HOST_OS" == "Linux" ]]; then
-  build WeatherBoundedReadsTest "$ROOT/tests/nativehook/WeatherBoundedReadsTest.cpp" \
-    && run WeatherBoundedReadsTest
-else
-  skip WeatherBoundedReadsTest "needs Linux syscall definitions; host is $HOST_OS"
-fi
-
 # --- Assembly harness: needs Linux *and* an aarch64 host. ---
 # The harness executes ARM64 instructions, so it cannot run under an x86_64
 # runner: the OS check alone was not enough (ubuntu-latest is x86_64).
+HOST_OS="$(uname -s)"
 HOST_ARCH="$(uname -m)"
 if [[ "$HOST_OS" == "Linux" && "$HOST_ARCH" == "aarch64" ]]; then
   build DockNativeArm64Test "$ROOT/tests/home-dock-window/DockNativeArm64Test.cpp" \

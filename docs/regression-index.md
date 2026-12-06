@@ -19,7 +19,7 @@
 | --- | --- |
 | SystemUI | [网速采样](../tests/network-speed-sampling/run.py)的时间和字节基线随同一采样推进，重连、计数口径或接口集合变化时重建基线；[手势回调](../tests/home-extra-gestures/verify.py)不能把窗口归属跨事件缓存。电池详情在广播注册失败或热重载后的恢复、以及空闲功耗，须在目标系统验证，不再维护虚拟一分钟的 A/B 计数。 |
 | 桌面与 Dock | [HCS1 回包](../tests/home-startup-snapshot/CombinedSnapshotTest.java)与[普通布局请求](../tests/home-startup-snapshot/OrdinaryLayoutReuseTest.java)分别检查调用方、快照和租约边界；[Dock 恢复](../tests/dock-frame-watchdog/run.py)不能跨代执行。[几何状态](../tests/dock-style-refresh/run_geometry_cursor.py)须来自同一偏好快照；[原生几何](../tests/home-layout-native/run_geometry.py)另验克隆网格、过期布局和部分写入回滚。 |
-| 原生映像与天气 | [监视循环](../tests/hook-diagnostics/sampler.py)在漏通知后仍要限时发现目标；[双库选择](../tests/home-image-inventory/run.py)不放宽映像归属。天气 [HWS1](../tests/weather-native-snapshot/run.py)用当前 Java 写端产生数据交给 C++ 解码；[原生运行时](../tests/weather-runtime/run.py)验证迟到回包和资源释放。 |
+| 原生映像 | [监视循环](../tests/hook-diagnostics/sampler.py)在漏通知后仍要限时发现目标；[双库选择](../tests/home-image-inventory/run.py)不放宽映像归属。 |
 | 模块界面与媒体 | [图标加载](../tests/home-icon-load/run.py)检查同键在途请求与跨代隔离；[语言检查](../tests/app-languages/run.py)验证中英文选择、旧偏好迁移与跟随系统。[封面](../tests/os4-custom-background-drawable/run_host.py)、[环境光边界](../tests/os4-ambient-drawable/run_host.py)和[待布局尺寸](../tests/os4-ambient-light/run.py)是宿主几何检查，不验证 Android 像素。 |
 
 偏好初始化还有一处覆盖缺口：入口首次读取失败后的目标回调重试，以及偏好就绪后的 Home JNI 恢复。旧夹具假定偏好未就绪时已加载，与当前延迟加载约定不符，已撤下；其他授权和通知用例不能替它证明这条链路。

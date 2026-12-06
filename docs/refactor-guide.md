@@ -6,7 +6,7 @@
 
 - **兼容性**：本分支仅维护 HyperOS 4；以 pudding、liuqin 的 Android 17 样本为基线，`compileSdk`、`minSdk`、`targetSdk` 均为 37。Android 最低版本由包管理器判定，不设应用级 ROM 白名单，不再检测宿主 APK 是否被修改。保留安全模式、功能级宿主形状检查和失败回退；单个 ROM 缺类、空壳包或目录无显式引用，不足以退役功能。
 - **自用分发**：不在应用内鉴定“官方签名”、比对自身 DEX 的固定 CRC，或用上游公告与验证码决定能否继续。日志导出不生成稳定设备令牌。保留 Android 的 APK 更新签名约束、设置 Provider 的签名级写权限及首次引导的本地同意。首页只显示工具状态，不恢复随机提示、日期主题或外部宣传。关于页在本地展示版权与许可证；向他人分发二进制之前，须提供本版完整对应源码并保留[第三方声明](../THIRD_PARTY_NOTICES.md)和[原生组件的版权与来源](../app/src/main/cpp/nativehook/THIRD_PARTY_NOTICES.md)，核对各组件的再分发条件。
-- **跨端契约**：保留 HCS1、HCY1、HCL4 和 Weather HWS1 的 ABI 与 wire 协议；跨端核对调用者、版本、长度、偏移及拒绝响应。保留 generation、ticket、revision、deadline 的发布检查和热重载清理。
+- **跨端契约**：保留 HCS1、HCY1 和 HCL4 的 ABI 与 wire 协议；跨端核对调用者、版本、长度、偏移及拒绝响应。保留 generation、ticket、revision、deadline 的发布检查和热重载清理。
 - **后台工作**：Provider 只响应实际需求，不恢复普通桌面的全局预取、固定周期查询或失败自续命。通知只标记失效；查询失败保留适用的 last-good 数据，但授权失败关闭。
 - **最近任务与窗口**：状态栏授权同时依赖有效观察、当前 publication 和 Insets 判定，保留 Overview、焦点、可见性及锁屏约束。Binder 回调不为取场景获取 WMS 全局锁；Surface lease 以实际提交和回调退出为恢复依据，不用固定超时代替。
 - **仓库自动化**：Actions 只提供手动运行的原生宿主测试，作业只读源码。版本、依赖升级与签名由维护者在本地管理。
@@ -24,7 +24,7 @@ Dock 开关在监听注册后仍须补读；读取失败时保留原开关和恢
 
 Android 升级序号由[应用构建配置](../app/build.gradle.kts)的 `appVersionCode` 管理：旧分支最后的计算值是 4955，独立主线从 4956 接续。每次发布新版本时递增一次；同一源码在完整仓库、浅克隆和源码归档中使用相同序号。覆盖安装仍需沿用同一签名。
 
-[测试入口与工具路径](../tests/PORTABILITY.md)说明如何选择既有 JDK、SDK、NDK 和离线缓存。桌面日志的成功与未验证状态按[诊断口径](hook-diagnostics.md)解释；需单独构建 Weather 组件时参见[同版本构建说明](weather-companion.md)。先检查 runner 的命令与输出位置；Gradle 使用 `--offline`，调用 wrapper 前确认发行版已缓存。缺少输入就记录受阻，不联网补齐或修改签名与 SDK 配置求通过。
+[测试入口与工具路径](../tests/PORTABILITY.md)说明如何选择既有 JDK、SDK、NDK 和离线缓存。桌面日志的成功与未验证状态按[诊断口径](hook-diagnostics.md)解释。先检查 runner 的命令与输出位置；Gradle 使用 `--offline`，调用 wrapper 前确认发行版已缓存。缺少输入就记录受阻，不联网补齐或修改签名与 SDK 配置求通过。
 
 使用 WSL 的 `Arch` 发行版时（脚本会检查发行版名称），在仓库根目录运行离线构建与 lint：
 

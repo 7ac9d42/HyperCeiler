@@ -1,40 +1,6 @@
 cmake_minimum_required(VERSION 3.22.1)
 
-if(HYPERCEILER_HYOS_BACKEND)
-    message(FATAL_ERROR
-        "HYPERCEILER_HYOS_BACKEND is retired. Remove it from the CMake cache or set it to OFF. "
-        "For the Weather companion, use -DHYPERCEILER_HYOS_WEATHER_ONLY=ON instead.")
-endif()
-
 project(HyperCeilerNative LANGUAGES CXX)
-
-option(HYPERCEILER_HYOS_WEATHER_ONLY "Build the separate Zygisk Next Weather companion" OFF)
-if(HYPERCEILER_HYOS_WEATHER_ONLY)
-    if(NOT HYPERCEILER_ZYGISK_NEXT_API_DIR)
-        set(HYPERCEILER_ZYGISK_NEXT_API_DIR "${CMAKE_CURRENT_SOURCE_DIR}/nativehook")
-    endif()
-    if(NOT EXISTS "${HYPERCEILER_ZYGISK_NEXT_API_DIR}/zygisk_next_api.h")
-        message(FATAL_ERROR "Supply the pinned Zygisk Next API 4 SDK header directory")
-    endif()
-    enable_language(ASM)
-    add_library(HyperCeilerWeatherHyos SHARED
-        nativehook/native_log.cpp
-        nativehook/safe_mode.cpp
-        targets/hyos/hyos_weather_entry.cpp
-        targets/hyos/hyos_app_entry_arm64.S
-        targets/weather/weather_runtime.cpp
-        targets/weather/weather_material_runtime.cpp
-        targets/weather/weather_card_runtime.cpp
-        targets/weather/weather_card_lifetime.cpp
-        targets/weather/weather_card_arm64.S)
-    set_target_properties(HyperCeilerWeatherHyos PROPERTIES OUTPUT_NAME HyperCeilerHyos)
-    target_include_directories(HyperCeilerWeatherHyos PRIVATE
-        ${CMAKE_CURRENT_SOURCE_DIR} ${HYPERCEILER_ZYGISK_NEXT_API_DIR})
-    target_compile_features(HyperCeilerWeatherHyos PRIVATE cxx_std_20)
-    target_compile_options(HyperCeilerWeatherHyos PRIVATE -Wall -Wextra -Werror -fvisibility=hidden)
-    target_link_libraries(HyperCeilerWeatherHyos PRIVATE android binder_ndk dl log)
-    return()
-endif()
 
 # Layout: nativehook/ holds the target-agnostic hook infrastructure; targets/
 # holds the per-feature entry points and resolvers that bind it to one host.
@@ -115,7 +81,7 @@ target_compile_options(HyperCeilerNative PRIVATE
 
 target_link_libraries(HyperCeilerNative PRIVATE android binder_ndk log)
 
-# SystemUI's isolated palette backend has no Home/Hyos initialization contract.
+# SystemUI's isolated palette backend has no Home initialization contract.
 # It is loaded on demand by AmbientNativeColorOS4.
 add_library(HyperCeilerAmbientOS4 SHARED targets/systemui/ambient_color_os4.cpp)
 target_compile_features(HyperCeilerAmbientOS4 PRIVATE cxx_std_20)

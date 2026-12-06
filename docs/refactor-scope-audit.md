@@ -9,7 +9,6 @@
 | Prefs、Provider、`home_layout` | 保留 typed/聚合通知、同值写入修复远端镜像的能力，以及通用/授权快照区别。改写失效或查询节奏前，覆盖本地提交失败、无需求、旧客户端失联回退和在途结果；不能用扫层或心跳的方法名推断发生周期 IPC。参考 [桌面样式通知回归](../tests/dock-style-refresh/run.py)和[布局夹具](../tests/home-layout-native/README.md)。 |
 | 最近任务卡片与状态栏 | 卡片筛选按需刷新，不等于状态栏续租获准。保留窗口移除与新场景对旧需求的撤销，以及 Native 等到新提交才重授场景的行为。改动先核对 [状态栏策略与场景夹具](../tests/home-recents-statusbar-os4/run_policy.py)及[端点授权](../tests/home-startup-snapshot/RecentsAuthorizationTest.java)；未证实真机 WMS/Binder 时序或解冻率。 |
 | Dock 与原生手势/震动 | 保留 Dock 重试复用的传输 FD、手势 worker 异常后的认领撤销，以及震动队列代际隔离。重构前先验证旧生产者何时停止、FD 所有权和阻塞读如何结束；不为合并 worker 关闭仍被引用的描述符。手机网格关闭时仍须回滚补丁；布局维护不能把旧的不可绘制状态当成本轮成功答复。 |
-| Weather 与 Hyos | 区分启动等待、现有 worker 节奏与 5 秒绝对 lease，不把收到回复当作续租；保留无消费者退出、权限撤销、宿主回退与 Hyos linker 门禁。若调整节奏，先验证安装、恢复、撤权与在途 Binder；宿主夹具不覆盖真实 linker 或设备唤醒。 |
 | 桌面渲染与热重载 | raster 属性回调不承担镜像发现、文件读取或 worker 初始化；loader 只消费已就绪的索引，不等待后台解码。原生回调仍在途时，拒绝热替换不等于重启进程。见[宿主性能夹具](../tests/home-render-performance/README.md)。历史 ANR 的 Build ID 与所分析的构建不匹配；分析帧耗时需同一构建与操作的 FrameTimeline/Perfetto，不能用安装日志或单个堆栈证明改善。 |
 | SystemUI Ambient | detach 后结果不得发布；取消 Java 任务不等于打断 JNI，也不能按 View 生命周期卸载共享 DSO。只有定位到同一 holder 的实际重复工作才考虑节流。 |
 | 状态栏跟随 | 不打开现有构建门控（debug 仅 SystemUI 一侧启用，release 两端关闭）。先补偏好键与关闭路径，再验证跨成员嵌套 Hook、Framework 安装/回滚、双端回执失败和旧代死亡回调；不强制结束在途 lease。 |

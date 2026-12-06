@@ -6,8 +6,7 @@ Choose a suite by the [behavior being changed](../docs/regression-index.md). Run
 | --- | --- |
 | `python3 tests/backup-restore/run.py` | A JDK (configured JDK, then `PATH`). Checks that a permission reply resumes synchronization without importing twice. |
 | `python3 tests/home-layout-native/run_geometry.py` | Host C++20 (`CXX`, `c++`, `clang++`, or `cl` in a developer shell). Checks geometry, stale snapshots and rollback using synthetic frames. |
-| `bash tests/run_host_native_tests.sh` | Bash and a C++20 compiler (`CXX`, default `clang++`). Used by CI. Without an argument the resolver still runs its standalone checks; image checks require supplied `libapp.so` files or `NHK_FLUTTER_LIB`. Weather bounded reads require Linux; the assembly harness needs Linux/aarch64. Read PASS / SKIP / FAIL per check. |
-| `python3 tests/weather-native-snapshot/run.py` | JDK, Linux C++20 compiler with UBSan. The native consumer checks a frame from the current Java HWS1 writer. Use `--wire` to supply that frame from a separate Java host. |
+| `bash tests/run_host_native_tests.sh` | Bash and a C++20 compiler (`CXX`, default `clang++`). Used by CI. Without an argument the resolver still runs its standalone checks; image checks require supplied `libapp.so` files or `NHK_FLUTTER_LIB`. The assembly harness needs Linux/aarch64. Read PASS / SKIP / FAIL per check. |
 
 [Path defaults](hyperceiler_test_paths.py) apply only to runners that import the helper:
 
