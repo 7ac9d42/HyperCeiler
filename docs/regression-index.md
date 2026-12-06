@@ -8,7 +8,7 @@
 | --- | --- |
 | 设置与作用域 | [授权排序](../tests/scope-order/run.py)只提交用户实际改动，不把打开页面时的未知状态视为未授权。[备份恢复](../tests/backup-restore/run.py)只导入一次；[相机与小爱视觉](../tests/camera-capability/check.py)遇到未知宿主版本不清键。 |
 | 框架服务与偏好镜像 | [事务夹具](../tests/framework-status-transaction/README.md)区分本地值、句柄缓存与远端后端：旧服务死亡不撤新绑定（R00），当前绑定提交失败时，同态重试也要补写授权位（R01）。本地成功仍通知，Hook 读无锁。宿主强制交回同一历史句柄（A→B→原 A）可复现分歧；真实服务是否会复用旧句柄仍待核实。 |
-| 日志清空 | [清空夹具](../tests/log-clear-refresh/run.py)覆盖两个容易漏掉的顺序：第一次删库成功、第二次失败时，页面重查但不复采，只提示最后一次结果；两个活跃窗口无论谁先观察，最多共享一次采集，标签与各自页面一致。无已建页不采集；普通下拉不被合并。 |
+| 日志筛选与清空 | [筛选与清空](../tests/log-clear-refresh/run.py)：筛选本地记录不探测 Root；实际采集重新检查权限。第一次清空成功、第二次失败时，只重查、不复采，只提示最后一次结果。无已建页不采集；多窗口最多共享一次清空后的采集，标签与各自页面一致；普通下拉不被合并。[列表差异](../tests/log-adapter/run.py)：内容相同的新对象不重绑，关键词改变须更新高亮。 |
 | 首次启动 | [引导状态](../tests/provision/run.py)区分旧完成标记、显式同意和旧页面位置；拒绝或重置后，过期页面不能重新启用 Hook。[首页壳初始化](../tests/app-startup/run_shell.py)验证失败后按需重试、成功后复用，不调用真实 `su`。 |
 | 搜索、崩溃恢复 | [搜索](../tests/search-route/run.py)覆盖 XML 子页和完整索引发布。[崩溃记录](../tests/app-crash/run_store.py)限制体积，写记录失败也要[转交原异常](../tests/app-crash/run_handler.py)。 |
 | Hook 装载与退出 | [手动安全模式](../tests/safe-mode/verify.py)写入失败或回读不符时不改偏好；[原生装载门控](../tests/safe-mode/run_native_gate.py)不可读时阻止加载；[DexKit 缓存](../tests/dexkit-cache/run.py)只发布完整解析结果。[扫描会话](../tests/dexkit-session/run.py)和[线程池](../tests/thread-pool-retirement/run.py)以任务实际退出为准；取消或等待超时不等于 JNI 已退出。[注册表](../tests/hook-processor/run.py)用增改删序列对照全量编译。 |

@@ -148,11 +148,22 @@ stubs = {
             public void show() { yes.run(); }
         }
     }''',
-    f'{PKG}.LogSyncDiagnostics': 'class LogSyncDiagnostics { static boolean checkRoot(Object dao) { return true; } }',
-    f'{PKG}.XposedLogLoader': '''class XposedLogLoader {
-        static synchronized void syncLogsToDatabaseSync(android.content.Context context) { Host.collect(); }
-        static synchronized void clearAllSync(android.content.Context context) {}
+    f'{PKG}.LogSyncDiagnostics': '''class LogSyncDiagnostics {
+        static boolean checkRoot(Object dao) { return Host.probe(); }
+        static void context(Object c,Object dao) {}
+        static void record(Object dao,String tag,String level,String msg) {}
     }''',
+    f'{PKG}.LogcatLogLoader': 'class LogcatLogLoader { static void sync(Object c,Object dao) { Host.collect(); } }',
+    f'{PKG}.XposedLogLoader': '''import android.content.Context;
+        import com.sevtinge.hyperceiler.log.db.*;
+        class XposedLogLoader {
+        static final String TAG = "fixture";
+        static boolean sSyncDeferredUntilNextLaunch;
+        static class AndroidLog { static void i(String tag,String msg) {} }
+        static XposedLogLoader getInstance(Context c) { return new XposedLogLoader(); }
+        void importLspdLogs() {}
+        static synchronized void clearAllSync(Context c) { sSyncDeferredUntilNextLaunch = true; }
+    ''' + method(read(LOG / 'XposedLogLoader.java'), 'public static synchronized boolean syncLogsToDatabaseSync(') + '}',
     'com.sevtinge.hyperceiler.widget.PullViewHelper': '''public class PullViewHelper {
         public PullToRefreshListener listener;
         public int completions;

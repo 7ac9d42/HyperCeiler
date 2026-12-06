@@ -35,6 +35,15 @@ public final class Host {
     private static final AtomicReference<Gate> tagGate = new AtomicReference<>();
     public static final LogListFragment[] pages = new LogListFragment[2];
     public static final AtomicInteger imports = new AtomicInteger(), clears = new AtomicInteger();
+    private static final AtomicInteger probes = new AtomicInteger();
+    private static volatile boolean granted = true;
+    private static final AtomicReference<Gate> probeGate = new AtomicReference<>();
+    public static boolean probe() {
+        probes.incrementAndGet();
+        Gate gate = probeGate.getAndSet(null);
+        if (gate != null) gate.block();
+        return granted;
+    }
     private static final List<LogEntry> rows = new ArrayList<>();
     private static final List<String> tagQueries = new ArrayList<>();
     private static final AtomicReference<Gate> captureGate = new AtomicReference<>(), clearGate = new AtomicReference<>();
@@ -129,6 +138,7 @@ public final class Host {
     private static void check(boolean ok, String reason) { if (!ok) throw new AssertionError(reason); }
     private static void eq(Object actual, Object expected) { check(expected.equals(actual), actual + " != " + expected); }
     private static LogAdapter adapter(int i) { return (LogAdapter)field("mAdapter", pages[i]); }
+    private static int emptyText(int i) { return ((android.widget.TextView)field("mEmptyText", pages[i])).text; }
     private static PullViewHelper pull(int i) { return (PullViewHelper)field("mPullViewHelper", pages[i]); }
     private static boolean busy(int i) { return pages[i] != null && (boolean)field("mRefreshRunning", pages[i]); }
     private static void idle() throws Exception { until(() -> !busy(0) && !busy(1)); }
@@ -149,7 +159,8 @@ public final class Host {
             pages[i] = null;
         }
         synchronized (rows) { rows.clear(); tagQueries.clear(); }
-        imports.set(0); clears.set(0); resets = 0;
+        imports.set(0); clears.set(0); probes.set(0); granted = true; resets = 0;
+        XposedLogLoader.sSyncDeferredUntilNextLaunch = false;
         toasts.clear(); tagUpdates.clear();
     }
 
@@ -192,6 +203,38 @@ public final class Host {
             pull(0).listener.onRefresh(); idle();
             pull(0).listener.onRefresh(); idle();
             eq(imports.get(), 2); eq(pull(0).completions, 2);
+        });
+        run("Xposed filters never probe; a queued filter retains the collection verdict", () -> {
+            install(2);
+            var page = pages[1];
+            page.applyFilter("absent", "ALL", ""); idle();
+            eq(probes.get(), 0); eq(emptyText(1), R.string.log_empty_no_results);
+            page.applyFilter("", "ALL", ""); idle();
+            eq(emptyText(1), R.string.log_empty_no_logs);
+
+            granted = false;
+            var gate = new Gate(); probeGate.set(gate);
+            page.setUserVisibleHint(true); // Real initial collection, followed by a pure query.
+            try { await(gate.entered); page.applyFilter("", "E", ""); }
+            finally { gate.release.countDown(); }
+            idle(); eq(probes.get(), 1); eq(imports.get(), 0); eq(emptyText(1), R.string.log_empty_root_required);
+            DAO.insert(new LogEntry("Xposed", "I", "Local", "cached row"));
+            page.applyFilter("", "ALL", "Other"); idle();
+            eq(probes.get(), 1); eq(emptyText(1), R.string.log_empty_no_results);
+            granted = true;
+            pull(1).listener.onRefresh(); idle();
+            eq(probes.get(), 2); eq(imports.get(), 1);
+            granted = false;
+            pull(1).listener.onRefresh(); idle();
+            eq(probes.get(), 3); eq(imports.get(), 1); // Previously granted is never collection authority.
+        });
+        run("clear shares a denied collection with both pages", () -> {
+            install(2); granted = false;
+            new LogViewerActivity().clickClear(); done();
+            eq(probes.get(), 1); eq(imports.get(), 0);
+            eq(emptyText(0), R.string.log_empty_no_logs); eq(emptyText(1), R.string.log_empty_root_required);
+            pages[1].applyFilter("missing", "ALL", ""); idle();
+            eq(probes.get(), 1); eq(emptyText(1), R.string.log_empty_root_required);
         });
         run("R02 queued committed clear followed by failed clear refreshes replacement", () -> {
             install(1);

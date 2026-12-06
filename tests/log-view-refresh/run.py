@@ -108,7 +108,7 @@ STUBS = {
         }}''',
     LOG + '.LogDetailBottomSheet': f'public class LogDetailBottomSheet {{ public LogDetailBottomSheet(Object activity) {{}} public void showRecord({DB}.LogEntry entry) {{}} }}',
     LOG + '.LogSyncDiagnostics': f'public class LogSyncDiagnostics {{ public static boolean checkRoot({DB}.LogDao dao) {{ return false; }} }}',
-    LOG + '.XposedLogLoader': 'public class XposedLogLoader { public static volatile int imports; public static void syncLogsToDatabaseSync(android.content.Context context) { imports++; } }',
+    LOG + '.XposedLogLoader': 'public class XposedLogLoader { public static volatile int imports; public static boolean syncLogsToDatabaseSync(android.content.Context context) { imports++; return false; } }',
     LOG + '.LogManager': 'public class LogManager { public static void startHealthCheck(android.content.Context context, Object unused) {} }',
     LOG + '.LogViewerActivity': 'public abstract class LogViewerActivity { public abstract boolean refreshInitialPageAfterClear(LogListFragment page); }',
 }

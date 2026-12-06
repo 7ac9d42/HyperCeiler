@@ -90,7 +90,6 @@ public class XposedLogLoader {
         };
     }
 
-    private final Context mContext;
     private final File mAppLogBaseDir;
     private final File mLspdCopyBaseDir;
     private final File mLspdLogDir;
@@ -138,8 +137,7 @@ public class XposedLogLoader {
     }
 
     private XposedLogLoader(Context context) {
-        mContext = context.getApplicationContext();
-        mAppLogBaseDir = new File(mContext.getFilesDir(), APP_LOG_BASE_DIR);
+        mAppLogBaseDir = new File(context.getApplicationContext().getFilesDir(), APP_LOG_BASE_DIR);
         mLspdCopyBaseDir = new File(mAppLogBaseDir, LSPD_COPY_DIR);
         mLspdLogDir = new File(mLspdCopyBaseDir, LSPD_LOG_SUBDIR);
         mLspdLogOldDir = new File(mLspdCopyBaseDir, LSPD_LOG_OLD_SUBDIR);
@@ -161,28 +159,28 @@ public class XposedLogLoader {
         new Thread(() -> syncLogsToDatabaseSync(context), "XposedLogSync").start();
     }
 
-    public static synchronized void syncLogsToDatabaseSync(Context context) {
+    /** Returns the Root check for this collection, not whether any records were imported. */
+    public static synchronized boolean syncLogsToDatabaseSync(Context context) {
         if (context == null) {
-            return;
+            return false;
         }
-        LogSyncDiagnostics.context(context, LogRepository.getInstance().getDao());
+        LogDao dao = LogRepository.getInstance().getDao();
+        LogSyncDiagnostics.context(context, dao);
+        if (!LogSyncDiagnostics.checkRoot(dao)) return false;
         if (sSyncDeferredUntilNextLaunch) {
             AndroidLog.i(TAG, "Skip Xposed log sync until next app launch.");
             // LSPosed keeps its old files, but new native logs can still be imported
             // after the persisted clear cutoff without resurrecting cleared records.
-            if (LogSyncDiagnostics.checkRoot(LogRepository.getInstance().getDao())) {
-                LogcatLogLoader.sync(context, LogRepository.getInstance().getDao());
+        } else {
+            try {
+                getInstance(context).importLspdLogs();
+            } catch (RuntimeException failure) {
+                LogSyncDiagnostics.record(dao, "LogSync.LSPosed", "E",
+                    "LSPOSED_SYNC_START_FAILED: " + failure.getClass().getSimpleName() + ": " + failure.getMessage());
             }
-            return;
         }
-        try {
-            getInstance(context).syncToDatabase();
-        } catch (RuntimeException failure) {
-            LogSyncDiagnostics.record(LogRepository.getInstance().getDao(), "LogSync.LSPosed", "E",
-                "LSPOSED_SYNC_START_FAILED: " + failure.getClass().getSimpleName() + ": " + failure.getMessage());
-            if (LogSyncDiagnostics.checkRoot(LogRepository.getInstance().getDao()))
-                LogcatLogLoader.sync(context, LogRepository.getInstance().getDao());
-        }
+        LogcatLogLoader.sync(context, dao);
+        return true;
     }
 
     public static void loadLogsSync() {
@@ -210,8 +208,7 @@ public class XposedLogLoader {
         new Thread(() -> clearAllSync(context), "XposedLogClear").start();
     }
 
-    private void syncToDatabase() {
-        if (!LogSyncDiagnostics.checkRoot(LogRepository.getInstance().getDao())) return;
+    private void importLspdLogs() {
         try {
             initLogDirectories();
             if (copyLspdLogs()) persistFilteredLogsToDatabase();
@@ -219,8 +216,6 @@ public class XposedLogLoader {
         } catch (RuntimeException failure) {
             LogSyncDiagnostics.record(LogRepository.getInstance().getDao(), "LogSync.LSPosed", "E",
                 "LSPOSED_IMPORT_FAILED: " + failure.getClass().getSimpleName() + ": " + failure.getMessage());
-        } finally {
-            LogcatLogLoader.sync(mContext, LogRepository.getInstance().getDao());
         }
     }
 
